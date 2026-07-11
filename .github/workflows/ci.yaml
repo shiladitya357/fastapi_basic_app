@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   PYTHON_VERSION: "3.13"
@@ -54,10 +54,37 @@ jobs:
           password: ${{ secrets.DOCKERHUB_PASSWORD }}
       
       - name: Push Docker image to Docker Hub
-        if: github.event_name == 'push' || github.ref == 'refs/heads/master'
+        if: github.event_name == 'push'
         run: |
           docker push ${{ env.IMAGE_NAME }}:${{ github.sha }}
-          docker push ${{ env.IMAGE_NAME }}:latest
+
+      - name: Update Kubernetes image tag
+        if: github.event_name == 'push'
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import re
+
+          path = Path("k8s/kustomization.yaml")
+          content = path.read_text()
+          updated, replacements = re.subn(
+              r"(?m)^    newTag: \S+$", f"    newTag: {os.environ['IMAGE_TAG']}", content
+          )
+          if replacements != 1:
+              raise SystemExit(f"Expected one image tag in {path}, found {replacements}")
+          path.write_text(updated)
+          PY
+          if git diff --quiet -- k8s/kustomization.yaml; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/kustomization.yaml
+          git commit -m "chore: deploy image ${{ github.sha }}"
+          git push
       
       - name: Logout from Docker Hub
         run: |
@@ -66,7 +93,6 @@ jobs:
       - name: Clean up local Docker images
         run: |
           docker rmi ${{ env.IMAGE_NAME }}:${{ github.sha }} || true
-          docker rmi ${{ env.IMAGE_NAME }}:latest || true
       
       - name: Notify on Failure
         if: failure()
@@ -77,7 +103,4 @@ jobs:
         if: always()
         run: |
           echo "- Image Name: ${{ env.IMAGE_NAME }}:${{ github.sha }}"
-          echo "- Image Name: ${{ env.IMAGE_NAME }}:latest"
-
-
 

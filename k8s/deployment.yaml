@@ -16,8 +16,7 @@ spec:
     spec:
       containers:
         - name: fastapi-basic-app
-          # This placeholder is replaced from ConfigMap data.IMAGE_NAME by Kustomize.
-          image: shiladitya997/fastapi_basic_app:latest
+          image: shiladitya997/fastapi_basic_app
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
