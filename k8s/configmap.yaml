@@ -6,7 +6,6 @@ metadata:
     app: fastapi-basic-app
 data:
   APP_ENV: production
-  IMAGE_NAME: shiladitya997/fastapi_basic_app:latest
   LOG_LEVEL: INFO
   OTEL_SERVICE_NAME: fastapi-basic-app
   # Point this at the OTLP gRPC endpoint for Jaeger or an OpenTelemetry Collector.

@@ -4,14 +4,6 @@ resources:
   - configmap.yaml
   - deployment.yaml
   - service.yaml
-replacements:
-  - source:
-      kind: ConfigMap
-      name: fastapi-basic-app-config
-      fieldPath: data.IMAGE_NAME
-    targets:
-      - select:
-          kind: Deployment
-          name: fastapi-basic-app
-        fieldPaths:
-          - spec.template.spec.containers.[name=api].image
+images:
+  - name: shiladitya997/fastapi_basic_app
+    newTag: 624ec1e9865e9bbcae1d86a8d8b49b3bc3c7c1a1
