@@ -6,4 +6,4 @@ resources:
   - service.yaml
 images:
   - name: shiladitya997/fastapi_basic_app
-    newTag: 624ec1e9865e9bbcae1d86a8d8b49b3bc3c7c1a1
+    newTag: b854170e518bc9fbac22a10f10ef4066f8352182
