@@ -1,0 +1,11 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fastapi-basic-app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./log:/app/log
+    restart: unless-stopped
