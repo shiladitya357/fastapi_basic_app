@@ -60,7 +60,7 @@ def configure_tracing() -> TracerProvider:
     )
     provider = TracerProvider(resource=resource)
     exporter = OTLPSpanExporter(
-        endpoint=os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "localhost:4317"),
+        endpoint=os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "host.docker.internal:4317"),
         insecure=os.getenv("OTEL_EXPORTER_OTLP_INSECURE", "true").lower()
         in {"true", "1", "yes"},
     )
