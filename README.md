@@ -55,8 +55,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=jaeger.example.internal:4317 docker compose up --bui
 After making a request to an API endpoint, open your independently managed Jaeger UI,
 select `fastapi-basic-app`, and click **Find Traces**.
 
-`/health` and `/metrics` are intentionally excluded from tracing to avoid noisy
-readiness and scraping spans.
+All API endpoints, including `/health` and `/metrics`, are traced.
 
 ## Logging
 

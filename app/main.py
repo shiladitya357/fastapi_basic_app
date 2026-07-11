@@ -86,7 +86,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-FastAPIInstrumentor.instrument_app(app, excluded_urls="/health,/metrics")
+FastAPIInstrumentor.instrument_app(app)
 
 
 @app.middleware("http")
