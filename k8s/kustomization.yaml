@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+replacements:
+  - source:
+      kind: ConfigMap
+      name: fastapi-basic-app-config
+      fieldPath: data.IMAGE_NAME
+    targets:
+      - select:
+          kind: Deployment
+          name: fastapi-basic-app
+        fieldPaths:
+          - spec.template.spec.containers.[name=api].image

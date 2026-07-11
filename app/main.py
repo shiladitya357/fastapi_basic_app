@@ -1,4 +1,5 @@
 import logging
+import os
 import random
 import time
 import uuid
@@ -7,6 +8,12 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
+from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.sdk.resources import SERVICE_NAME, SERVICE_VERSION, Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 LOG_DIR = Path("log")
@@ -42,11 +49,35 @@ REQUEST_LATENCY = Histogram(
 )
 
 
+def configure_tracing() -> TracerProvider:
+    """Configure OTLP trace export to Jaeger (or another OTLP-compatible backend)."""
+    resource = Resource.create(
+        {
+            SERVICE_NAME: os.getenv("OTEL_SERVICE_NAME", "fastapi-basic-app"),
+            SERVICE_VERSION: "1.0.0",
+            "deployment.environment": os.getenv("APP_ENV", "development"),
+        }
+    )
+    provider = TracerProvider(resource=resource)
+    exporter = OTLPSpanExporter(
+        endpoint=os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "localhost:4317"),
+        insecure=os.getenv("OTEL_EXPORTER_OTLP_INSECURE", "true").lower()
+        in {"true", "1", "yes"},
+    )
+    provider.add_span_processor(BatchSpanProcessor(exporter))
+    trace.set_tracer_provider(provider)
+    return provider
+
+
+tracer_provider = configure_tracing()
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     logger.info("Application starting", extra={"request_id": "system"})
     yield
     logger.info("Application shutting down", extra={"request_id": "system"})
+    tracer_provider.shutdown()
 
 
 app = FastAPI(
@@ -54,6 +85,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+FastAPIInstrumentor.instrument_app(app)
 
 
 @app.middleware("http")
